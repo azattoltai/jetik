@@ -4,13 +4,12 @@ import { getDict, fmtDate } from '@/lib/i18n/server';
 import { adminDict } from '@/lib/i18n/admin';
 import { Avatar } from '@/components/Avatar';
 import { Flash } from '@/components/admin/Flash';
-import { setRole } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
 const PAGE = 50;
 type U = { id: string; email: string | null; first_name: string | null; last_name: string | null; avatar_url: string | null; role: string;
-  created_at: string; attempts: number; best_total: number | null; xp: number; last_active: string | null; total_count: number };
+  created_at: string; provider: string; last_sign_in_at: string | null; attempts: number; best_total: number | null; xp: number; last_active: string | null; total_count: number };
 
 export default async function AdminUsers(props: { searchParams: Promise<{ q?: string; p?: string; msg?: string; err?: string }> }) {
   const sp = await props.searchParams;
@@ -31,13 +30,14 @@ export default async function AdminUsers(props: { searchParams: Promise<{ q?: st
         <input name="q" defaultValue={sp.q} placeholder={`${a.search} (${a.name}, ${a.email})`} className="input !py-2" />
         <button className="btn-outline">{a.filter}</button>
       </form>
-      <p className="text-sm text-lav-500">{total} {a.found}</p>
+      <p className="text-sm text-lav-500">{total} {a.found} · {a.passwords_note}</p>
       <section className="card overflow-x-auto">
-        <table className="w-full min-w-[900px] text-sm">
+        <table className="w-full min-w-[1080px] text-sm">
           <thead className="bg-lav-100 text-left dark:bg-night-700">
             <tr>
               <th className="p-2">{a.name}</th><th className="p-2">{a.email}</th><th className="p-2">{a.registered}</th>
               <th className="p-2">{a.tests}</th><th className="p-2">{a.best}</th><th className="p-2">{a.xp}</th>
+              <th className="p-2">{a.provider}</th><th className="p-2">{a.last_sign_in}</th>
               <th className="p-2">{a.last_active}</th><th className="p-2">{a.role}</th>
             </tr>
           </thead>
@@ -52,16 +52,10 @@ export default async function AdminUsers(props: { searchParams: Promise<{ q?: st
                   <td className="p-2 font-mono">{u.attempts}</td>
                   <td className="p-2 font-mono">{u.best_total ?? '—'}</td>
                   <td className="p-2 font-mono">{u.xp}</td>
+                  <td className="p-2 text-xs">{u.provider === 'google' ? 'Google' : u.provider === 'email' ? 'Email' : u.provider}</td>
+                  <td className="p-2 text-xs">{u.last_sign_in_at ? fmtDate(u.last_sign_in_at, locale) : '—'}</td>
                   <td className="p-2 text-xs">{u.last_active ? fmtDate(u.last_active, locale) : '—'}</td>
-                  <td className="p-2">
-                    <form action={setRole} className="flex items-center gap-2">
-                      <input type="hidden" name="id" value={u.id} />
-                      <input type="hidden" name="q" value={sp.q ?? ''} />
-                      <input type="hidden" name="role" value={u.role === 'admin' ? 'student' : 'admin'} />
-                      <span className={u.role === 'admin' ? 'chip !bg-lav-600 !text-white' : 'chip'}>{u.role === 'admin' ? a.admin : a.student}</span>
-                      <button className="btn-ghost !px-2 !py-1 text-xs">{u.role === 'admin' ? a.remove_admin : a.make_admin}</button>
-                    </form>
-                  </td>
+                  <td className="p-2"><span className={u.role === 'admin' ? 'chip !bg-lav-600 !text-white' : 'chip'}>{u.role === 'admin' ? a.admin : a.student}</span></td>
                 </tr>
               );
             })}

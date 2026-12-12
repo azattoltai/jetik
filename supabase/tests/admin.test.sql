@@ -12,10 +12,15 @@ begin
   perform set_config('test.uid', 'bbbbbbbb-0000-0000-0000-000000000002', true);
   begin perform public.admin_overview(); assert false, 'оқушыға шолу жабық';
   exception when raise_exception then null; end;
-  begin perform public.admin_set_role('bbbbbbbb-0000-0000-0000-000000000002', 'admin'); assert false, 'оқушы өзін әкімші ете алмайды';
+
+  -- әкімші, бірақ Google арқылы кірген (пароль емес) → рұқсат жоқ
+  perform set_config('test.uid', 'bbbbbbbb-0000-0000-0000-000000000001', true);
+  perform set_config('test.jwt', '{"amr":[{"method":"oauth"}]}', true);
+  begin perform public.admin_overview(); assert false, 'паролсіз сессияға әкімші панелі жабық';
   exception when raise_exception then null; end;
 
-  perform set_config('test.uid', 'bbbbbbbb-0000-0000-0000-000000000001', true);
+  -- пароль арқылы кірген әкімші
+  perform set_config('test.jwt', '{"amr":[{"method":"password","timestamp":1}]}', true);
 
   -- шолу
   v := public.admin_overview();
@@ -23,13 +28,13 @@ begin
   assert (v->'coverage'->'math'->>'single')::int >= 100, 'математика бір жауапты ≥ 100';
   assert (v->'coverage'->'geo'->>'contexts')::int >= 5, 'география контекстері ≥ 5';
 
-  -- пайдаланушылар және іздеу
+  -- пайдаланушылар және іздеу (пароль хэші қайтарылмайды)
   assert (select count(*) from public.admin_users('pupil@', 50, 0)) = 1, 'email бойынша іздеу';
-  perform public.admin_set_role('bbbbbbbb-0000-0000-0000-000000000002', 'admin');
-  assert (select role from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000002') = 'admin', 'рөл берілді';
-  perform public.admin_set_role('bbbbbbbb-0000-0000-0000-000000000002', 'student');
-  begin perform public.admin_set_role('bbbbbbbb-0000-0000-0000-000000000001', 'student'); assert false, 'өзін шығаруға болмайды';
-  exception when raise_exception then null; end;
+  assert (select provider from public.admin_users('pupil@', 50, 0)) = 'email', 'кіру тәсілі';
+
+  -- рөлді API арқылы өзгерту мүмкін емес (тек SQL Editor)
+  update public.profiles set role = 'admin' where id = 'bbbbbbbb-0000-0000-0000-000000000002';
+  assert (select role from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000002') = 'student', 'рөл өзгермейді';
 
   -- жаңа бір жауапты сұрақ
   v_id := public.admin_save_question(jsonb_build_object(

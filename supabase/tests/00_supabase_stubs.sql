@@ -12,7 +12,9 @@ create schema if not exists auth;
 create table if not exists auth.users (
   id uuid primary key,
   email text,
-  raw_user_meta_data jsonb not null default '{}'
+  raw_user_meta_data jsonb not null default '{}',
+  raw_app_meta_data jsonb not null default '{}',
+  last_sign_in_at timestamptz
 );
 -- Тестте ағымдағы пайдаланушы: set test.uid = '<uuid>';
 -- PostgREST арқылы келгенде (жергілікті тексеру) JWT-дегі sub қолданылады, Supabase-тегідей.
@@ -22,7 +24,15 @@ create or replace function auth.uid() returns uuid language sql stable as $$
     nullif(current_setting('request.jwt.claims', true), '')::json->>'sub'
   )::uuid
 $$;
+-- auth.jwt(): JWT мазмұны (Supabase-тегідей). Тестте: set test.jwt = '{"amr":[{"method":"password"}]}';
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(
+    nullif(current_setting('test.jwt', true), '')::jsonb,
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb,
+    '{}'::jsonb)
+$$;
 grant usage on schema auth to anon, authenticated;
+grant execute on function auth.jwt() to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 
 create schema if not exists storage;

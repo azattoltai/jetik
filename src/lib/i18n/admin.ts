@@ -1,6 +1,16 @@
 import type { Locale } from '@/lib/types';
 
 const kk = {
+  login_title: 'Әкімші кіруі',
+  login_d: 'Әкімші панеліне тек алдын ала берілген әкімші логині мен паролі арқылы кіруге болады.',
+  login_email: 'Логин (пошта)',
+  login_password: 'Пароль',
+  login_btn: 'Кіру',
+  login_wrong: 'Логин немесе пароль қате.',
+  login_not_admin: 'Бұл аккаунтта әкімші құқығы жоқ.',
+  provider: 'Кіру тәсілі',
+  last_sign_in: 'Соңғы кіру',
+  passwords_note: 'Парольдер Supabase-те тек хэш (bcrypt) күйінде сақталады, оларды ешкім, әкімші де көре алмайды.',
   tab_overview: 'Шолу',
   tab_questions: 'Сұрақтар',
   tab_contexts: 'Контекстер',
@@ -133,6 +143,16 @@ const kk = {
 export type AdminDict = typeof kk;
 
 const ru: AdminDict = {
+  login_title: 'Вход администратора',
+  login_d: 'В панель администратора можно войти только с заранее выданным логином и паролем администратора.',
+  login_email: 'Логин (почта)',
+  login_password: 'Пароль',
+  login_btn: 'Войти',
+  login_wrong: 'Неверный логин или пароль.',
+  login_not_admin: 'У этого аккаунта нет прав администратора.',
+  provider: 'Способ входа',
+  last_sign_in: 'Последний вход',
+  passwords_note: 'Пароли хранятся в Supabase только в виде хэша (bcrypt), их не видит никто, включая администратора.',
   tab_overview: 'Обзор',
   tab_questions: 'Вопросы',
   tab_contexts: 'Контексты',

@@ -1,12 +1,16 @@
-import { requireProfile } from '@/lib/auth';
+import { redirect } from 'next/navigation';
+import { getUserProfile } from '@/lib/auth';
 import { getDict } from '@/lib/i18n/server';
 import { adminDict } from '@/lib/i18n/admin';
 import { AdminNav } from '@/components/admin/AdminNav';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await requireProfile();
+  const { supabase, user } = await getUserProfile();
+  if (!user) redirect('/admin-login');
+  // Әкімші рөлі + пароль арқылы кірген сессия (тексеру дерекқорда: is_admin)
+  const { data: ok } = await supabase.rpc('is_admin');
+  if (!ok) redirect('/admin-login');
   const { t, locale } = await getDict();
-  if (profile.role !== 'admin') return <div className="card p-8">{t.admin_only}</div>;
   const a = adminDict(locale);
   return (
     <div className="space-y-6">

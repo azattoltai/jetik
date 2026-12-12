@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 
-const PROTECTED = ['/dashboard', '/variants', '/test', '/result', '/leaderboard', '/profile', '/admin', '/practice', '/map'];
+const PROTECTED = ['/dashboard', '/variants', '/test', '/result', '/leaderboard', '/profile', '/admin', '/practice', '/map', '/friends', '/review'];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -30,7 +30,7 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + '/'))) {
     const url = request.nextUrl.clone();
-    url.pathname = '/login';
+    url.pathname = path === '/admin' || path.startsWith('/admin/') ? '/admin-login' : '/login';
     url.search = '';
     return NextResponse.redirect(url);
   }

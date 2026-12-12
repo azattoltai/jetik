@@ -116,14 +116,6 @@ export async function saveContext(f: FormData) {
   back('/admin/contexts', res, `OK: #${res.data}`);
 }
 
-// ---------- Пайдаланушылар ----------
-export async function setRole(f: FormData) {
-  const supabase = await createClient();
-  const res = await supabase.rpc('admin_set_role', { p_user: str(f, 'id'), p_role: str(f, 'role') });
-  revalidatePath('/admin/users');
-  back(`/admin/users${str(f, 'q') ? '?q=' + encodeURIComponent(str(f, 'q')) : ''}`, res, 'OK');
-}
-
 // ---------- Импорт ----------
 export async function importQuestions(f: FormData) {
   let payload: unknown;
