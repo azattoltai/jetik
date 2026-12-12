@@ -7,13 +7,14 @@ import { signOut } from '@/app/actions';
 import { fullName, type Profile } from '@/lib/types';
 import type { Dict } from '@/lib/i18n/dict';
 
-export function Header({ profile, t }: { profile: Profile | null; t: Dict }) {
+export function Header({ profile, t, friendsLabel }: { profile: Profile | null; t: Dict; friendsLabel: string }) {
   const links = [
     { href: '/dashboard', label: t.nav_home },
     { href: '/variants', label: t.nav_variants },
     { href: '/practice', label: t.nav_practice },
     { href: '/map', label: t.nav_map },
     { href: '/leaderboard', label: t.nav_leaderboard },
+    { href: '/friends', label: friendsLabel },
     ...(profile?.role === 'admin' ? [{ href: '/admin', label: t.nav_admin }] : []),
   ];
   return (
