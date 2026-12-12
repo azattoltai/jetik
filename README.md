@@ -3,7 +3,7 @@
 ҰБТ-ға ойын арқылы дайындық платформасы.
 
 Бұл платформа «Математика – География» комбинациясын таңдаған оқушыларға арналған.
-Технологиялары: **Next.js 14 (App Router) + Supabase + Tailwind CSS**. Интерфейс қазақ және орыс тілдерінде, ашық және қараңғы тақырыппен жұмыс істейді.
+Технологиялары: **Next.js 15 (App Router) + React 19 + Supabase + Tailwind CSS**. Интерфейс қазақ және орыс тілдерінде, ашық және қараңғы тақырыппен жұмыс істейді.
 
 ## 1-кезеңде (MVP) бар мүмкіндіктер
 
@@ -149,10 +149,22 @@ where id = (select id from auth.users where email = 'сіздің@поштаңы
 
 ---
 
+## Тесттер
+
+```bash
+npm run typecheck                 # TypeScript тексерісі
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres npm run test:db
+```
+
+`test:db` бос Postgres дерекқорына миграциялар мен сұрақтарды жүктеп, `supabase/tests/*.test.sql` тесттерін орындайды: ұпай есептеу, нұсқа құрылымы, тест тапсыру және карта ойыны. Тесттерді нақты Supabase жобасында іске қоспаңыз. GitHub-та әр PR сайын осы тексерістер мен `npm run build` автоматты түрде жүреді (`.github/workflows/ci.yml`).
+
+---
+
 ## Жоба құрылымы
 ```
 supabase/migrations/   SQL: кестелер, RLS, RPC функциялары, cron
 supabase/seed.sql      бастапқы сұрақтар және 2 нұсқа
+supabase/tests/        дерекқор тесттері (npm run test:db)
 seed/questions.json    сол сұрақтар JSON форматында (импорт үлгісі)
 src/app/               беттер: /, /login, /dashboard, /variants, /test/[id],
                        /result/[id], /leaderboard, /profile, /admin
