@@ -15,8 +15,12 @@ create table if not exists auth.users (
   raw_user_meta_data jsonb not null default '{}'
 );
 -- Тестте ағымдағы пайдаланушы: set test.uid = '<uuid>';
+-- PostgREST арқылы келгенде (жергілікті тексеру) JWT-дегі sub қолданылады, Supabase-тегідей.
 create or replace function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('test.uid', true), '')::uuid
+  select coalesce(
+    nullif(current_setting('test.uid', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')::json->>'sub'
+  )::uuid
 $$;
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
@@ -28,4 +32,7 @@ create or replace function storage.foldername(name text) returns text[] language
   select string_to_array(name, '/')
 $$;
 
+-- Supabase-тегідей: кестелерге рұқсат бар, ал шектеуді RLS жасайды
 grant usage on schema public to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
