@@ -6,6 +6,9 @@ import { ExamRunner } from '@/components/ExamRunner';
 import { Star } from '@/components/Star';
 import { maxPoints, type AttemptPayload, type Subject } from '@/lib/types';
 import { startPractice } from '@/app/actions';
+import { createReview } from '@/app/social-actions';
+import { socialDict } from '@/lib/i18n/social';
+import { fullName } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,11 +17,15 @@ const SECTIONS: [number, number][] = [[1, 25], [26, 30], [31, 35], [36, 40]];
 export default async function ResultPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const { supabase } = await requireProfile();
-  const { t } = await getDict();
+  const { t, locale } = await getDict();
+  const so = socialDict(locale);
   const { data, error } = await supabase.rpc('get_attempt', { p_attempt: params.id });
   if (error || !data) redirect('/variants');
   const p = data as AttemptPayload;
   if (!p.attempt.finished_at) redirect(`/test/${params.id}`);
+
+  const { data: fr } = await supabase.rpc('my_friends');
+  const friends = ((fr ?? []) as { user_id: string; first_name: string | null; last_name: string | null; status: string }[]).filter((f) => f.status === 'friend');
 
   const sec = (s: Subject, [a, b]: [number, number]) => {
     const qs = p.questions.filter((q) => q.subject === s && q.position >= a && q.position <= b);
@@ -72,6 +79,30 @@ export default async function ResultPage(props: { params: Promise<{ id: string }
           <Link href="/variants" className="btn-primary">{t.nav_variants}</Link>
           <Link href="/leaderboard" className="btn-outline">{t.lb_title}</Link>
         </div>
+      </section>
+
+      <section className="card p-6">
+        <span className="label-bar">👥 {so.review_with_friends}</span>
+        {friends.length === 0 ? (
+          <p className="mt-3 text-sm text-lav-700/80 dark:text-lav-200/70">
+            {so.need_friends} <Link href="/friends" className="underline">{so.title} →</Link>
+          </p>
+        ) : (
+          <form action={createReview} className="mt-3 space-y-3">
+            <p className="text-sm text-lav-700/80 dark:text-lav-200/70">{so.review_with_friends_d}</p>
+            <input type="hidden" name="variant_id" value={p.attempt.variant_id} />
+            <input type="hidden" name="back" value={`/result/${params.id}`} />
+            <div className="flex flex-wrap gap-2">
+              {friends.map((f) => (
+                <label key={f.user_id} className="chip cursor-pointer gap-2 !py-1.5 has-[:checked]:!bg-lav-600 has-[:checked]:!text-white">
+                  <input type="checkbox" name="friend" value={f.user_id} className="accent-lav-600" />
+                  {fullName(f)}
+                </label>
+              ))}
+            </div>
+            <button className="btn-primary">{so.create_room}</button>
+          </form>
+        )}
       </section>
 
       <section className="card p-6">

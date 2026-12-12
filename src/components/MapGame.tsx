@@ -58,6 +58,8 @@ export function MapGame({ best, tops }: { best: Record<string, number | null>; t
   const [saved, setSaved] = useState<{ best: number; xp: number } | null>(null);
   const endAt = useRef(0);
   const foundRef = useRef<number[]>([]);
+  // Ойын серверде басталады: ұпайды сервер уақытпен салыстырып тексереді
+  const sessionRef = useRef<Promise<string | null> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -69,6 +71,7 @@ export function MapGame({ best, tops }: { best: Record<string, number | null>; t
     setInput('');
     setFlash(null);
     setSaved(null);
+    sessionRef.current = Promise.resolve(supabase.rpc('start_map', { p_mode: mode })).then(({ data }) => (data as string | null) ?? null);
     endAt.current = Date.now() + mode * 60_000;
     setLeft(mode * 60);
     setPhase('play');
@@ -77,11 +80,14 @@ export function MapGame({ best, tops }: { best: Record<string, number | null>; t
 
   const finish = useCallback(async () => {
     setPhase('over');
-    const score = foundRef.current.length;
-    const { data } = await supabase.rpc('submit_map', { p_mode: mode, p_score: score });
+    const session = await sessionRef.current;
+    sessionRef.current = null;
+    if (!session) return;
+    const names = foundRef.current.map((i) => shapes[i].name);
+    const { data } = await supabase.rpc('submit_map', { p_session: session, p_found: names });
     if (data) setSaved(data as { best: number; xp: number });
     router.refresh();
-  }, [supabase, mode, router]);
+  }, [supabase, shapes, router]);
 
   useEffect(() => {
     if (phase !== 'play') return;
